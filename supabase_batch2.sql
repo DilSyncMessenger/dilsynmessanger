@@ -1,0 +1,5 @@
+-- Batch 2 (business features) - aapke Supabase project par pehle hi lag chuka hai.
+-- Sirf record ke liye. Naye project par supabase.sql aur supabase_batch1.sql ke baad chalayen.
+-- Tables: products, quick_replies, chat_labels, broadcast_lists
+-- profiles: is_business, biz_*, greeting_*, away_*   |  messages: is_auto
+-- Trigger: messages_auto_reply (greeting / away auto message)

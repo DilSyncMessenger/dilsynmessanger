@@ -1,0 +1,5 @@
+-- Batch 4 (voice/video calls) - aapke Supabase project par pehle hi lag chuka hai.
+-- Table: call_signals (WebRTC signalling: offer/answer/ice/end/reject/busy)
+-- RLS: bhejne wala sirf apne naam se insert; sirf receiver padh/delete kar sakta hai
+-- Trigger: call_signals_cleanup_trg (5 minute se purane signals khud delete)
+-- Realtime: call_signals

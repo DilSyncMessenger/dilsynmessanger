@@ -1,0 +1,53 @@
+name: Build APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.5'
+          channel: stable
+      - name: Android scaffold banayein
+        run: flutter create --org com.dilsyn --project-name dilsynmessanger --platforms android .
+      - name: Apna code lagayein
+        run: |
+          rm -rf lib && mkdir lib
+          cp -r src_app/lib/. lib/
+          cp src_app/pubspec.yaml pubspec.yaml
+          rm -rf test
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's/android:label="[^"]*"/android:label="DilSyn Messenger"/' $M
+          sed -i '0,/<manifest[^>]*>/s//&\n    <uses-permission android:name="android.permission.INTERNET"\/>\n    <uses-permission android:name="android.permission.RECORD_AUDIO"\/>\n    <uses-permission android:name="android.permission.CAMERA"\/>\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"\/>\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"\/>\n    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE"\/>\n    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"\/>\n    <uses-feature android:name="android.hardware.camera" android:required="false"\/>/' $M
+          sed -i 's#<application#<queries><intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https"/></intent></queries>\n    <application#' $M
+          for G in android/app/build.gradle.kts android/app/build.gradle; do
+            if [ -f "$G" ]; then
+              sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 24/; s/minSdkVersion flutter.minSdkVersion/minSdkVersion 24/' "$G"
+            fi
+          done
+      - run: flutter pub get
+      - name: APK build (429 aaye to dobara koshish)
+        run: |
+          n=0
+          until flutter build apk --release --no-shrink; do
+            n=$((n+1))
+            if [ "$n" -ge 3 ]; then
+              echo "Build 3 baar fail hui"
+              exit 1
+            fi
+            echo "Dobara koshish ($n) - 60 second intezar"
+            sleep 60
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dilsynmessanger-apk
+          path: build/app/outputs/flutter-apk/app-release.apk

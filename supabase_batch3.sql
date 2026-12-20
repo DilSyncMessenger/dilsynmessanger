@@ -1,0 +1,6 @@
+-- Batch 3 (groups + 24-hour status) - aapke Supabase project par pehle hi lag chuka hai.
+-- Sirf record ke liye.
+-- Tables: groups, group_members, group_messages, statuses, status_views
+-- Functions: create_group(name, members[]), is_group_member, is_group_admin
+-- Trigger: group_messages_guard_trg  |  Realtime: group_messages
+-- Status 24 ghante baad RLS se khud chhup jate hain (purani rows table mein reh jati hain).
